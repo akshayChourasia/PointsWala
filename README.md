@@ -17,6 +17,7 @@ Sign in with any 10-digit mobile number and any 4-digit code. Tap "I own a shop"
 | --- | --- |
 | `npm run build` | Builds the app as plain files in `out/`, ready for Capacitor to bundle |
 | `npm run preview:build` | Packs the same screens into one HTML file for sharing |
+| `npm run preview:site` | The same file, opening on the website home page |
 | `npm test` | Checks the points rules and the sample data |
 | `npm run typecheck`, `npm run lint` | Code checks |
 
@@ -25,6 +26,7 @@ Sign in with any 10-digit mobile number and any 4-digit code. Tap "I own a shop"
 | Folder | What is in it |
 | --- | --- |
 | `src/app` | One folder for each screen (Next.js). The shopkeeper's are in `src/app/counter` |
+| `src/app/home`, `src/site` | The public website home page, at `/home/`. It has no phone frame or sign-in |
 | `src/counter` | Shared pieces for the shopkeeper: number keys, QR scanner, saved bills, counter lock |
 | `src/ui` | Shared pieces such as the ticket, buttons and lists |
 | `src/domain` | The points rules: 7-day unlock, 180-day expiry, 5 points = ₹1, 100-point minimum, 20% bill limit |
