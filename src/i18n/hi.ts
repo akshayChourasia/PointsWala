@@ -1,11 +1,13 @@
 import { RULES } from '@/domain/rules';
 import { counterHi } from './counter.hi';
+import { siteHi } from './site.hi';
 import type { Strings } from './en';
 
 const days = (n: number) => `${n} दिन`;
 
 export const hi: Strings = {
   counter: counterHi,
+  site: siteHi,
   tier: { bronze: 'ब्रॉन्ज़', silver: 'सिल्वर', gold: 'गोल्ड' },
   category: { grocery: 'किराना', cafe: 'कैफ़े', pharmacy: 'दवा की दुकान', salon: 'सैलून', sweets: 'मिठाई', general: 'जनरल स्टोर' },
   issueType: { missing: 'पॉइंट नहीं मिले', balance: 'बैलेंस गलत है', redeem: 'छूट में दिक्कत', other: 'कुछ और' },

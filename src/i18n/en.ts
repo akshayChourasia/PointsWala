@@ -1,5 +1,6 @@
 import { RULES } from '@/domain/rules';
 import { counterEn } from './counter.en';
+import { siteEn } from './site.en';
 import type { Category, IssueType, LoginProblem, Tier } from '@/domain/types';
 
 const days = (n: number) => (n === 1 ? '1 day' : `${n} days`);
@@ -22,6 +23,7 @@ const loginProblem: Record<LoginProblem, string> = {
 
 export const en = {
   counter: counterEn,
+  site: siteEn,
   tier, category, issueType,
   pts: 'pts',
   points: (n: string) => `${n} points`,
