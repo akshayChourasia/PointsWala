@@ -26,7 +26,8 @@ function Choose({ wallet: { shop, balance }, create }: { wallet: Wallet; create:
   const dispatch = useAppDispatch();
   const replace = useReplace();
   const [max] = useState(Math.floor(balance.available / RULES.pointsPerRupee) * RULES.pointsPerRupee);
-  const [points, setPoints] = useState<number>(RULES.minRedeem);
+  // Points the bill cannot use come back, so asking for all of them costs nothing.
+  const [points, setPoints] = useState<number>(max);
 
   const step = (by: number) => () => {
     // From an uneven "all" amount, step down to the round number below it.

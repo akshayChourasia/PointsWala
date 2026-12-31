@@ -1,15 +1,17 @@
 import { useI18n } from '@/i18n';
 import type { Shop, Wallet } from '@/domain/types';
+import { useProgressText } from './RedeemProgress';
 import { Row, ShopMark } from './kit';
 
 export function WalletRow({ wallet: { shop, balance } }: { wallet: Wallet }) {
   const { t, num } = useI18n();
+  const progress = useProgressText(balance);
   return (
     <Row
       href={`/shop/?id=${shop.id}`}
       mark={<ShopMark shop={shop} />}
       title={shop.name}
-      sub={balance.pending > 0 ? t.wallet.unlockingRow(num(balance.pending)) : shop.area}
+      sub={progress ? <span className="font-medium text-brand">{progress}</span> : balance.pending > 0 ? t.wallet.unlockingRow(num(balance.pending)) : shop.area}
       end={`${num(balance.available)} ${t.pts}`}
     />
   );

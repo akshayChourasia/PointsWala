@@ -3,7 +3,7 @@ import type { Redemption } from '@/domain/types';
 import { sampleFor, SHOPS, type Persona, type SampleData } from './sample';
 import type { Api } from './types';
 
-const KEY = 'pointswala.sample.v1';
+const KEY = 'pointswala.sample.v2';
 
 interface Db extends SampleData {
   persona: Persona;

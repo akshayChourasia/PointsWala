@@ -1,3 +1,4 @@
+import { RULES } from '@/domain/rules';
 import type { Strings } from './en';
 
 const days = (n: number) => `${n} दिन`;
@@ -41,6 +42,12 @@ export const hi: Strings = {
 
   nav: { wallet: 'वॉलेट', history: 'इतिहास', support: 'मदद' },
 
+  progress: {
+    spend: (rs, off) => `${rs} और खर्च करें, ${off} की छूट पाएँ`,
+    unlocks: (off, d) => `${off} की छूट ${days(d)} में खुलेगी`,
+    locked: (n) => `इसमें ${n} पॉइंट अभी खुलने बाकी हैं`,
+  },
+
   wallet: {
     hello: 'नमस्ते',
     available: 'अभी इस्तेमाल करें',
@@ -79,18 +86,17 @@ export const hi: Strings = {
     expiring: 'खत्म होंगे',
     progress: 'पहली छूट की ओर',
     progressAgain: 'अगली छूट की ओर',
-    needMore: (n) => `छूट के लिए ${n} पॉइंट और चाहिए`,
     redeem: 'पॉइंट इस्तेमाल करें',
     otherCode: (shop) => `${shop} का एक कोड खुला है। पहले उसे इस्तेमाल या रद्द करें।`,
     recent: 'हाल का लेन-देन',
     ruleEarn: '₹10 खर्च करें, 1 पॉइंट पाएँ',
-    ruleRedeem: '10 पॉइंट = ₹1 की छूट, बिल के 20% तक',
+    ruleRedeem: `${RULES.pointsPerRupee} पॉइंट = ₹1 की छूट, बिल के 20% तक`,
     ruleTime: 'नए पॉइंट 7 दिन में खुलते हैं और 180 दिन चलते हैं',
     howTitle: 'यहाँ पॉइंट कैसे पाएँ',
     how1: 'इस दुकान से कुछ भी खरीदें।',
     how2: 'पैसे देते समय अपना फ़ोन नंबर बताएँ।',
     how3: 'हर ₹10 पर 1 पॉइंट पाएँ।',
-    how4: (n) => `${n} पॉइंट होने पर छूट लें।`,
+    how4: (n, rs) => `${n} पॉइंट होने पर ${rs} की छूट पाएँ।`,
     noPoints: 'यहाँ अभी आपके पॉइंट नहीं हैं',
   },
 
