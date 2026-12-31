@@ -1,4 +1,5 @@
 import { RULES } from '@/domain/rules';
+import { counterEn } from './counter.en';
 import type { Category, IssueType, Tier } from '@/domain/types';
 
 const days = (n: number) => (n === 1 ? '1 day' : `${n} days`);
@@ -12,6 +13,7 @@ const issueType: Record<IssueType, string> = {
 };
 
 export const en = {
+  counter: counterEn,
   tier, category, issueType,
   pts: 'pts',
   points: (n: string) => `${n} points`,
@@ -227,6 +229,15 @@ export const en = {
     big: (rs: string) => `Approve on a ${rs} bill`,
     small: (rs: string) => `Approve on a ${rs} bill (smaller discount)`,
     expire: 'Let the code run out',
+    toShop: 'Open the shopkeeper app',
+    toCustomer: 'Open the customer app',
+    asCustomer: 'Act as the customer',
+    ask: 'A customer asks for a discount',
+    code: (c: string) => `The customer shows this code: ${c}`,
+    signal: 'Phone signal',
+    signalOff: 'Turn the signal off',
+    signalOn: 'Turn the signal back on',
+    pins: 'PINs for counter mode',
     customer: 'Try as',
     regular: 'Regular customer, 3 shops',
     first: 'First purchase, 1 shop',

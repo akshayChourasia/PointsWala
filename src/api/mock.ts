@@ -1,14 +1,21 @@
+import { standing } from '@/domain/ledger';
 import { applyCap, balanceOf, RULES } from '@/domain/rules';
 import type { Redemption } from '@/domain/types';
 import { sampleFor, SHOPS, type Persona, type SampleData } from './sample';
+import { MY_SHOP, shopSampleFor, type ShopSample } from './shopSample';
 import type { Api } from './types';
 
-const KEY = 'pointswala.sample.v2';
+const KEY = 'pointswala.sample.v3';
 
 interface Db extends SampleData {
   persona: Persona;
   alertsRead: boolean;
   redemptions: Redemption[];
+  /** The other customers and the staff of the sample shop. */
+  counter: ShopSample;
+  /** The sample customer's number, so a bill added for it reaches their wallet. */
+  phone: string;
+  weakSignal: boolean;
 }
 
 const fresh = (persona: Persona): Db => ({
@@ -16,9 +23,15 @@ const fresh = (persona: Persona): Db => ({
   persona,
   alertsRead: persona === 'empty',
   redemptions: [],
+  counter: shopSampleFor(Date.now()),
+  phone: db?.phone ?? '9000000001',
+  weakSignal: false,
 });
 
 let db: Db | undefined;
+
+// Lets the customer and the shopkeeper be open side by side in two tabs.
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => e.key === KEY && (db = undefined));
 
 function load(): Db {
   if (db) return db;
@@ -31,7 +44,7 @@ function load(): Db {
   return (db ??= fresh('regular'));
 }
 
-function save() {
+export function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(db));
   } catch {
@@ -40,7 +53,7 @@ function save() {
 }
 
 /** Lapses codes whose time has run out, as the server would. */
-function current(): Db {
+export function current(): Db {
   const d = load();
   for (const r of d.redemptions) {
     if (r.status === 'waiting' && r.expiresAt <= Date.now()) r.status = 'expired';
@@ -48,12 +61,12 @@ function current(): Db {
   return d;
 }
 
-const waiting = () => current().redemptions.find((r) => r.status === 'waiting') ?? null;
+export const waiting = () => current().redemptions.find((r) => r.status === 'waiting') ?? null;
 
-function balance(shopId: string) {
+export function balance(shopId: string) {
   const held = waiting();
   const entries = current().entries.filter((e) => e.shopId === shopId);
-  return balanceOf(entries, Date.now(), held?.shopId === shopId ? held.asked : 0);
+  return balanceOf(standing(entries), Date.now(), held?.shopId === shopId ? held.asked : 0);
 }
 
 function newCode() {
@@ -114,19 +127,37 @@ export const mockApi: Api = {
   },
 };
 
-/** Stands in for the shopkeeper's side, which is not built yet. Used only by the demo sheet. */
+/** Applies the bill to the waiting code, as the server does when the shop confirms. */
+export function approveWaiting(bill: number, by?: string) {
+  const r = waiting();
+  if (!r) return null;
+  const { rupees, used } = applyCap(r.asked, bill);
+  Object.assign(r, { status: 'approved', bill, applied: rupees });
+  load().entries.push({ id: `e${Date.now()}`, shopId: r.shopId, at: Date.now(), kind: 'redeem', points: used, asked: r.asked, bill, by });
+  save();
+  return r;
+}
+
+/** What the demo sheet can do. */
 export const demo = {
   persona: () => load().persona,
   reset(persona: Persona) {
     db = fresh(persona);
     save();
   },
-  approve(bill: number) {
-    const r = waiting();
-    if (!r) return;
-    const { rupees, used } = applyCap(r.asked, bill);
-    Object.assign(r, { status: 'approved', bill, applied: rupees });
-    load().entries.push({ id: `e${Date.now()}`, shopId: r.shopId, at: Date.now(), kind: 'redeem', points: used, asked: r.asked, bill });
+  approve: (bill: number) => void approveWaiting(bill),
+  /** The sample customer asks for the smallest discount at the sample shop, if they have the points. */
+  ask: async () => {
+    if (balance(MY_SHOP).available >= RULES.minRedeem) await mockApi.createRedemption(MY_SHOP, RULES.minRedeem);
+  },
+  staff: () => current().counter.staff,
+  weakSignal: () => load().weakSignal,
+  setWeakSignal(on: boolean) {
+    load().weakSignal = on;
+    save();
+  },
+  setPhone(phone: string) {
+    load().phone = phone;
     save();
   },
   expire() {

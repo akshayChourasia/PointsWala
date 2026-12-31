@@ -1,13 +1,15 @@
 'use client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Clock, Headset, Wallet } from 'lucide-react';
+import { Clock, Headset, House, Menu, ScrollText, Users, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Provider } from 'react-redux';
+import { CounterKeeper } from '@/counter/CounterKeeper';
 import { DemoBar } from '@/demo/DemoBar';
 import { useI18n } from '@/i18n';
 import { hideToast, restoreAndPersist, store, useApp, useAppDispatch } from '@/store';
+import { redirectFor } from './guard';
 import { cx } from './kit';
 import { useCountSteps, useReplace } from './nav';
 
@@ -15,6 +17,12 @@ const TABS = [
   { href: '/wallet/', key: 'wallet', Icon: Wallet },
   { href: '/history/', key: 'history', Icon: Clock },
   { href: '/support/', key: 'support', Icon: Headset },
+] as const;
+const SHOP_TABS = [
+  { href: '/counter/', key: 'home', Icon: House },
+  { href: '/counter/customers/', key: 'customers', Icon: Users },
+  { href: '/counter/ledger/', key: 'ledger', Icon: ScrollText },
+  { href: '/counter/more/', key: 'more', Icon: Menu },
 ] as const;
 
 const clean = (path: string) => (path.endsWith('/') ? path : `${path}/`);
@@ -34,13 +42,16 @@ export function Shell({ children }: { children: ReactNode }) {
 function Frame({ children }: { children: ReactNode }) {
   const { t, lang } = useI18n();
   const ready = useApp((s) => s.ready);
-  const signedIn = useApp((s) => s.signedIn);
+  const counterMode = useApp((s) => s.counterMode);
   const path = clean(usePathname());
   const replace = useReplace();
   const main = useRef<HTMLElement>(null);
   useCountSteps();
 
-  const target = !signedIn && path !== '/' ? '/' : signedIn && path === '/' ? '/wallet/' : null;
+  const target = useApp((s) => redirectFor(s, path));
+  const tabs = path.startsWith('/counter/')
+    ? counterMode ? [] : SHOP_TABS.map((tab) => ({ ...tab, name: t.counter.nav[tab.key] }))
+    : TABS.map((tab) => ({ ...tab, name: t.nav[tab.key] }));
   useEffect(() => {
     if (ready && target) replace(target);
   }, [ready, target, replace]);
@@ -56,9 +67,10 @@ function Frame({ children }: { children: ReactNode }) {
         {ready && !target && <Suspense>{children}</Suspense>}
       </main>
       <Toast />
-      {ready && TABS.some((tab) => tab.href === path) && (
+      {ready && <CounterKeeper />}
+      {ready && !target && tabs.some((tab) => tab.href === path) && (
         <nav className="flex rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_#0000000f]">
-          {TABS.map(({ href, key, Icon }) => (
+          {tabs.map(({ href, name, Icon }) => (
             <Link
               key={href}
               href={href}
@@ -66,7 +78,7 @@ function Frame({ children }: { children: ReactNode }) {
               className={cx('flex min-h-18 flex-1 flex-col items-center justify-center gap-1 text-sm font-semibold', href === path ? 'text-brand' : 'text-soft')}
             >
               <Icon aria-hidden />
-              {t.nav[key]}
+              {name}
             </Link>
           ))}
         </nav>

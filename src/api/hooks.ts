@@ -25,7 +25,7 @@ export const useRedemption = (id: string) =>
     refetchInterval: (q) => (q.state.data?.status === 'waiting' ? 1000 : false),
   });
 
-function useAction<In, Out>(fn: (input: In) => Promise<Out>) {
+export function useAction<In, Out>(fn: (input: In) => Promise<Out>) {
   const client = useQueryClient();
   return useMutation({ mutationFn: fn, onSettled: () => client.invalidateQueries() });
 }

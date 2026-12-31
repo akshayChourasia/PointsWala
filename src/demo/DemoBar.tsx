@@ -1,18 +1,18 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { demo } from '@/api/mock';
 import { useWaitingRedemption } from '@/api/hooks';
 import type { Persona } from '@/api/sample';
 import { billForFull } from '@/domain/rules';
 import { useI18n } from '@/i18n';
-import { useApp } from '@/store';
+import { setSide, useApp, useAppDispatch } from '@/store';
 import { Button, cx } from '@/ui/kit';
 
 const PERSONAS: Persona[] = ['regular', 'first', 'empty'];
 
-/** Lets someone trying the sample play the shopkeeper. Delete this folder once the shop side is real. */
+/** Switches between the two apps and plays the other person. Delete this folder once the server is real. */
 export function DemoBar() {
   const { t, rs } = useI18n();
   const signedIn = useApp((s) => s.signedIn);
@@ -20,10 +20,21 @@ export function DemoBar() {
   const { data: persona } = useQuery({ queryKey: ['persona'], queryFn: demo.persona });
   const client = useQueryClient();
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const shop = useApp((s) => s.side === 'shop');
+  const phone = useApp((s) => s.phone);
+  const { data: weak } = useQuery({ queryKey: ['weak'], queryFn: demo.weakSignal });
+  const { data: staff } = useQuery({ queryKey: ['demo-staff'], queryFn: demo.staff });
+  // A bill added for the number used to sign in as the customer reaches that customer.
+  useEffect(() => {
+    if (!phone) return;
+    demo.setPhone(phone);
+    client.invalidateQueries();
+  }, [phone, client]);
   const sheet = useRef<HTMLDialogElement>(null);
 
-  const act = (change: () => void, goTo?: string) => () => {
-    change();
+  const act = (change: () => unknown, goTo?: string) => async () => {
+    await change();
     sheet.current?.close();
     client.invalidateQueries();
     if (goTo) router.push(goTo);
@@ -56,30 +67,46 @@ export function DemoBar() {
           </div>
           <p className="text-soft">{t.demo.sub}</p>
 
-          <h3 className="mt-6 mb-3 font-semibold">{t.demo.shopkeeper}</h3>
-          {code ? (
-            <div className="grid gap-2.5">
-              <Button onClick={act(() => demo.approve(full), `/code/?id=${code.id}`)}>{t.demo.big(rs(full))}</Button>
-              <Button look="plain" onClick={act(() => demo.approve(small), `/code/?id=${code.id}`)}>{t.demo.small(rs(small))}</Button>
-              <Button look="plain" onClick={act(demo.expire, `/code/?id=${code.id}`)}>{t.demo.expire}</Button>
-            </div>
+          <Button className="mt-5" onClick={act(() => dispatch(setSide(shop ? 'customer' : 'shop')))}>{shop ? t.demo.toCustomer : t.demo.toShop}</Button>
+          {shop ? (
+            <>
+              <h3 className="mt-6 mb-3 font-semibold">{t.demo.asCustomer}</h3>
+              {code ? <p className="rounded-2xl bg-page p-4 text-lg font-semibold">{t.demo.code(code.code)}</p> : <Button look="plain" onClick={act(demo.ask)}>{t.demo.ask}</Button>}
+              <h3 className="mt-6 mb-3 font-semibold">{t.demo.signal}</h3>
+              <Button look="plain" onClick={act(() => demo.setWeakSignal(!weak))}>{weak ? t.demo.signalOn : t.demo.signalOff}</Button>
+              <h3 className="mt-6 mb-3 font-semibold">{t.demo.pins}</h3>
+              <ul className="rounded-2xl bg-page p-4">
+                {staff?.map((s) => <li key={s.id} className="flex justify-between gap-4 py-1">{s.name}<b className="tracking-widest">{s.pin}</b></li>)}
+              </ul>
+            </>
           ) : (
-            <p className="rounded-2xl bg-page p-4">{t.demo.noCode}</p>
-          )}
+            <>
+            <h3 className="mt-6 mb-3 font-semibold">{t.demo.shopkeeper}</h3>
+            {code ? (
+              <div className="grid gap-2.5">
+                <Button onClick={act(() => demo.approve(full), `/code/?id=${code.id}`)}>{t.demo.big(rs(full))}</Button>
+                <Button look="plain" onClick={act(() => demo.approve(small), `/code/?id=${code.id}`)}>{t.demo.small(rs(small))}</Button>
+                <Button look="plain" onClick={act(demo.expire, `/code/?id=${code.id}`)}>{t.demo.expire}</Button>
+              </div>
+            ) : (
+              <p className="rounded-2xl bg-page p-4">{t.demo.noCode}</p>
+            )}
 
-          <h3 className="mt-6 mb-3 font-semibold">{t.demo.customer}</h3>
-          <div className="grid gap-2.5">
-            {PERSONAS.map((p) => (
-              <Button
-                key={p}
-                look="plain"
-                className={cx(persona === p && 'border-brand bg-mint text-brand')}
-                onClick={act(() => demo.reset(p), signedIn ? '/wallet/' : undefined)}
-              >
-                {t.demo[p]}
-              </Button>
-            ))}
-          </div>
+            <h3 className="mt-6 mb-3 font-semibold">{t.demo.customer}</h3>
+            <div className="grid gap-2.5">
+              {PERSONAS.map((p) => (
+                <Button
+                  key={p}
+                  look="plain"
+                  className={cx(persona === p && 'border-brand bg-mint text-brand')}
+                  onClick={act(() => demo.reset(p), signedIn ? '/wallet/' : undefined)}
+                >
+                  {t.demo[p]}
+                </Button>
+              ))}
+            </div>
+            </>
+          )}
         </div>
       </dialog>
     </>
