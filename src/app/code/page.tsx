@@ -111,6 +111,7 @@ function Approved({ r, shop }: { r: Redemption; shop: Shop }) {
             [t.code.discount, <span key="d" className="text-brand">−{rs(applied)}</span>],
             [t.code.toPay, <span key="p" className="text-xl">{rs(bill - applied)}</span>],
             [t.code.used, num(used)],
+            ...(r.earned ? [[t.code.earned, <span key="e" className="text-brand">+{num(r.earned)}</span>] as [string, ReactNode]] : []),
             ...(returned > 0 ? [[t.code.returned, num(returned)] as [string, string]] : []),
           ]}
         />

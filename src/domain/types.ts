@@ -15,7 +15,8 @@ export interface Shop {
 /** One line in the ledger. Lines are never edited or removed; a fix is a new line. */
 /** `by` is who did it at the shop. Only the shop is shown this. */
 export type Entry = { id: string; shopId: ShopId; at: number; by?: string } & (
-  | { kind: 'earn'; points: number; bill: number }
+  /** `bill` is what was paid. `discountId` is the discount used on the same bill, if any. */
+  | { kind: 'earn'; points: number; bill: number; discountId?: string }
   /** `points` is what was actually used; `asked` is what the customer requested. */
   | { kind: 'redeem'; points: number; asked: number; bill: number }
   /** Correction by the shop, always with a reason. `points` can be negative. `reverses` is the line it takes back, if any. */
@@ -59,6 +60,8 @@ export interface Redemption {
   /** Set once approved. */
   bill?: number;
   applied?: number;
+  /** Points earned on the amount paid. */
+  earned?: number;
 }
 
 export type IssueType = 'missing' | 'balance' | 'redeem' | 'other';

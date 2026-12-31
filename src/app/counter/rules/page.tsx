@@ -1,5 +1,5 @@
 'use client';
-import { RULES, toRupees } from '@/domain/rules';
+import { pointsFor, RULES, toRupees } from '@/domain/rules';
 import { useI18n } from '@/i18n';
 import { Card, Facts, Header } from '@/ui/kit';
 
@@ -12,7 +12,7 @@ export default function RulesPage() {
     <>
       <Header title={words.title} back="/counter/more/" />
       <p className="paper rounded-3xl bg-brand p-6 text-xl font-bold text-balance text-white">
-        {words.example(rs(EXAMPLE_BILL), rs(toRupees(EXAMPLE_BILL / RULES.rupeesPerPoint)))}
+        {words.example(rs(EXAMPLE_BILL), rs(toRupees(pointsFor(EXAMPLE_BILL))))}
       </p>
       <Card className="mt-3 px-5 py-2">
         <Facts
@@ -26,6 +26,7 @@ export default function RulesPage() {
           ]}
         />
       </Card>
+      <p className="mt-3 rounded-3xl bg-mint-deep p-5">{words.withDiscount}</p>
       <h2 className="mt-6 mb-2 text-lg font-semibold">{words.levels}</h2>
       <Card className="px-5 py-2">
         <Facts rows={(['silver', 'gold'] as const).map((tier) => [t.tier[tier], words.from(num(RULES.tiers[tier]))])} />

@@ -5,7 +5,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useCustomers, useShopEntries } from '@/api/shopHooks';
 import type { NewBill } from '@/api/shopTypes';
 import { digits, nameOf, NumPad, prettyPhone, typed, useWhoIsHere } from '@/counter/ui';
-import { RULES } from '@/domain/rules';
+import { pointsFor, RULES } from '@/domain/rules';
 import { useI18n } from '@/i18n';
 import { billAdded, lockCounter, useApp, useAppDispatch } from '@/store';
 import { Button, ButtonLink, cx, Header } from '@/ui/kit';
@@ -36,7 +36,7 @@ function Form({ given, onDone }: { given: string; onDone: (b: NewBill) => void }
   const refs = { phone: useRef<HTMLInputElement>(null), amount: useRef<HTMLInputElement>(null) };
 
   const bill = Number(amount);
-  const points = Math.floor(bill / RULES.rupeesPerPoint);
+  const points = pointsFor(bill);
   const ok = isMobile(phone) && points > 0;
   const customer = customers.find((c) => c.phone === phone);
   const again = ok && (
@@ -128,7 +128,7 @@ function Done({ bill, onNext }: { bill: NewBill; onNext: () => void }) {
     <>
       <div className="pt-12 text-center">
         <span aria-hidden className="mx-auto grid size-24 animate-stamp place-items-center rounded-full bg-brand text-white"><Check size={52} strokeWidth={3} /></span>
-        <h1 className="mt-5 text-2xl font-bold">{words.doneTitle(num(Math.floor(bill.bill / RULES.rupeesPerPoint)))}</h1>
+        <h1 className="mt-5 text-2xl font-bold">{words.doneTitle(num(pointsFor(bill.bill)))}</h1>
         <p className="mt-2 text-lg text-balance">{words.doneSub(nameOf(customer ?? { name: '', phone: bill.phone }), rs(bill.bill))}</p>
         <p role="status" className={cx('mt-6 flex items-center gap-3 rounded-3xl p-5 text-left', waiting ? 'bg-note' : 'bg-mint-deep')}>
           {waiting && <CloudOff aria-hidden className="shrink-0 text-wait" />}

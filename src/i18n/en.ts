@@ -138,6 +138,7 @@ export const en = {
     toPay: 'You pay',
     used: 'Points used',
     returned: 'Points back to you',
+    earned: 'New points earned',
     reducedTitle: (asked: string, got: string) => `You asked for ${asked}, and ${got} was applied`,
     reducedWhy: (bill: string) => `A discount can be up to 20% of the bill, and this bill was ${bill}. The other points are back in your wallet.`,
     expiredTitle: 'This code has ended',

@@ -1,5 +1,5 @@
-import { reversedIds, standing } from '@/domain/ledger';
-import { applyCap, balanceOf, RULES } from '@/domain/rules';
+import { earnedWith, reversedIds, standing } from '@/domain/ledger';
+import { applyCap, balanceOf, pointsFor } from '@/domain/rules';
 import type { Balance, Entry } from '@/domain/types';
 import { approveWaiting, balance, current, save } from './mock';
 import { CUSTOMER } from './sample';
@@ -60,7 +60,7 @@ export const shopMock: ShopApi = {
     if (allEntries().some((e) => e.id === id)) return;
     let who = people().find((p) => p.phone === phone);
     if (!who) d.counter.people.push((who = { id: newId('c'), name: '', phone }));
-    const points = Math.floor(bill / RULES.rupeesPerPoint);
+    const points = pointsFor(bill);
     push(who.id, { id, shopId: MY_SHOP, at, by, kind: 'earn', bill, points });
     if (who.id === ME) {
       d.alerts.push({ id: newId('a'), at, shopId: MY_SHOP, kind: 'earned', points });
@@ -96,7 +96,10 @@ export const shopMock: ShopApi = {
       if (!line || reversedIds(entries).has(reverses) || (line.kind === 'adjust' && line.reverses)) throw new Error('Cannot be taken back');
       change = line.kind === 'redeem' ? line.points : -line.points;
     } else if (!change || entries.length === 0 || -change > customerBalance(customerId, entries).available) throw new Error('Points not available');
-    push(customerId, { id: newId('f'), shopId: MY_SHOP, at: Date.now(), by, kind: 'adjust', points: change, reason: reason.trim(), reverses });
+    const fix = { shopId: MY_SHOP, at: Date.now(), by, kind: 'adjust' as const, reason: reason.trim() };
+    push(customerId, { ...fix, id: newId('f'), points: change, reverses });
+    const earned = reverses && earnedWith(entries, reverses);
+    if (earned) push(customerId, { ...fix, id: newId('g'), points: -earned.points, reverses: earned.id });
     save();
   },
 

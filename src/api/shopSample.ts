@@ -1,4 +1,4 @@
-import { applyCap, DAY, RULES } from '@/domain/rules';
+import { applyCap, DAY, pointsFor, toRupees } from '@/domain/rules';
 import type { Entry, Issue } from '@/domain/types';
 
 /** The shop whose side of the app the sample shows. */
@@ -32,9 +32,12 @@ export function shopSampleFor(now: number): ShopSample {
   let n = 0;
   const line = (customerId: string, days: number, by: string) => ({ id: `s${++n}`, shopId: MY_SHOP, customerId, at: now - days * DAY, by });
   const earn = (who: string, days: number, bill: number, by = OWNER) =>
-    ({ ...line(who, days, by), kind: 'earn' as const, bill, points: Math.floor(bill / RULES.rupeesPerPoint) });
-  const redeem = (who: string, days: number, bill: number, asked: number, by = OWNER) =>
-    ({ ...line(who, days, by), kind: 'redeem' as const, bill, asked, points: applyCap(asked, bill).used });
+    ({ ...line(who, days, by), kind: 'earn' as const, bill, points: pointsFor(bill) });
+  /** A discount and the points earned on what was paid. */
+  const redeem = (who: string, days: number, bill: number, asked: number, by = OWNER) => {
+    const used = { ...line(who, days, by), kind: 'redeem' as const, bill, asked, points: applyCap(asked, bill).used };
+    return [used, { ...earn(who, days, bill - toRupees(used.points), by), discountId: used.id }];
+  };
   const minutes = (m: number) => m / 1440;
 
   const twice = earn('c4', 1.1, 450, 'Ramu');
@@ -48,8 +51,8 @@ export function shopSampleFor(now: number): ShopSample {
       { id: 'c6', name: '', phone: '9000000007' },
     ],
     entries: [
-      earn('c1', 90, 8200), earn('c1', 40, 5400), earn('c1', 9, 1340, 'Priya'), redeem('c1', minutes(55), 340, 500, 'Priya'),
-      earn('c2', 120, 9600), earn('c2', 70, 14500), earn('c2', 20, 7300), redeem('c2', 15, 700, 1000), earn('c2', minutes(32), 860),
+      earn('c1', 90, 8200), earn('c1', 40, 5400), earn('c1', 9, 1340, 'Priya'), ...redeem('c1', minutes(55), 340, 500, 'Priya'),
+      earn('c2', 120, 9600), earn('c2', 70, 14500), earn('c2', 20, 7300), ...redeem('c2', 15, 700, 1000), earn('c2', minutes(32), 860),
       earn('c3', 25, 1900, 'Ramu'), earn('c3', 1.2, 210, 'Priya'),
       twice, earn('c4', 30, 620),
       { ...line('c4', 1.05, OWNER), kind: 'adjust', points: -twice.points, reason: 'Same bill was added twice', reverses: twice.id },
