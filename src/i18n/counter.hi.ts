@@ -104,6 +104,8 @@ export const counterHi: typeof counterEn = {
   lock: {
     title: 'अपना PIN डालें',
     wrong: 'PIN गलत है। फिर कोशिश करें।',
+    wrongOffline: 'यह PIN नहीं चला। सिग्नल के बिना काउंटर सिर्फ़ स्टाफ़ के PIN से खुलता है।',
+    ownerPinFirst: 'पहले अपने नाम के साथ "नया PIN" दबाएँ।',
     wait: (s) => `बहुत बार गलत PIN डाला। ${s} सेकंड रुकें।`,
     forgot: 'भूल गए? मालिक नया PIN दे सकते हैं।',
     entered: (n) => `4 में से ${n} अंक डाले`,

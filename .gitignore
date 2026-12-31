@@ -5,3 +5,7 @@ preview/dist/
 next-env.d.ts
 *.tsbuildinfo
 .env*
+server/.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

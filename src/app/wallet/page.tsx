@@ -1,11 +1,12 @@
 'use client';
-import { Bell, ChevronRight, QrCode, Store } from 'lucide-react';
+import { Bell, ChevronRight, QrCode, Store, User } from 'lucide-react';
 import Link from 'next/link';
 import { useAlerts, useShops, useWaitingRedemption, useWallets } from '@/api/hooks';
-import { CUSTOMER } from '@/api/sample';
+import { initialsOf, prettyPhone } from '@/counter/ui';
 import { toRupees } from '@/domain/rules';
 import type { Redemption, Shop, Wallet } from '@/domain/types';
 import { useI18n } from '@/i18n';
+import { useApp } from '@/store';
 import { List, Pending, SectionTitle } from '@/ui/kit';
 import { RedeemProgress } from '@/ui/RedeemProgress';
 import { NearbyRow, WalletRow } from '@/ui/ShopRows';
@@ -75,15 +76,18 @@ export default function WalletHome() {
 function Hello() {
   const { t } = useI18n();
   const unread = useAlerts().data?.unread;
+  const name = useApp((s) => s.name);
+  const phone = useApp((s) => s.phone);
+  const who = name || prettyPhone(phone);
   return (
     <header className="flex items-center justify-between gap-3 py-4">
-      <Link href="/profile/" aria-label={`${t.wallet.profile}, ${CUSTOMER}`} className="flex items-center gap-3">
+      <Link href="/profile/" aria-label={`${t.wallet.profile}, ${who}`} className="flex items-center gap-3">
         <span aria-hidden className="grid size-12 place-items-center rounded-full bg-brand-deep font-bold text-white">
-          {CUSTOMER.split(' ').map((w) => w[0]).join('')}
+          {name ? initialsOf(name) : <User />}
         </span>
         <span>
           <span className="block text-sm text-soft">{t.wallet.hello}</span>
-          <span className="block text-lg font-semibold">{CUSTOMER}</span>
+          <span className="block text-lg font-semibold">{who}</span>
         </span>
       </Link>
       <Link href="/alerts/" aria-label={unread ? t.wallet.alertsNew : t.wallet.alerts} className="relative grid size-12 place-items-center rounded-full bg-white">

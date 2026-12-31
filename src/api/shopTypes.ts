@@ -34,6 +34,7 @@ export type CodeLookup = { problem: CodeProblem } | { redemption: Redemption; cu
  */
 export interface ShopApi {
   customers(): Promise<ShopCustomer[]>;
+  customerByPhone(phone: string): Promise<ShopCustomer | null>;
   entries(): Promise<ShopEntry[]>;
   issues(): Promise<ShopIssue[]>;
   staff(): Promise<Staff[]>;
@@ -46,6 +47,9 @@ export interface ShopApi {
    */
   correct(input: { customerId: string; points: number; reason: string; by: string; reverses?: string }): Promise<void>;
   replyToIssue(input: { id: string; text: string }): Promise<void>;
+  /** Leaves the phone to staff: until the owner's PIN and `leave`, the server takes only bills and discounts from it. */
+  lock(): Promise<void>;
+  leave(): Promise<void>;
   /** Null when the PIN is wrong. */
   checkPin(pin: string): Promise<Staff | null>;
   addStaff(name: string): Promise<{ id: string; pin: string }>;

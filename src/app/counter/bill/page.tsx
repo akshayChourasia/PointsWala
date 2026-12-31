@@ -2,7 +2,7 @@
 import { Check, CloudOff } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
-import { useCustomers, useShopEntries } from '@/api/shopHooks';
+import { useCustomerByPhone, useCustomers, useShopEntries } from '@/api/shopHooks';
 import type { NewBill } from '@/api/shopTypes';
 import { digits, nameOf, NumPad, prettyPhone, typed, useWhoIsHere } from '@/counter/ui';
 import { pointsFor, RULES } from '@/domain/rules';
@@ -30,6 +30,7 @@ function Form({ given, onDone }: { given: string; onDone: (b: NewBill) => void }
   const customers = useCustomers().data ?? [];
   const entries = useShopEntries().data ?? [];
   const unsent = useApp((s) => s.unsent);
+  const shopId = useApp((s) => s.shop?.id ?? '');
   const [phone, setPhone] = useState(given);
   const [amount, setAmount] = useState('');
   const [field, setField] = useState<'phone' | 'amount'>(isMobile(given) ? 'amount' : 'phone');
@@ -38,7 +39,9 @@ function Form({ given, onDone }: { given: string; onDone: (b: NewBill) => void }
   const bill = Number(amount);
   const points = pointsFor(bill);
   const ok = isMobile(phone) && points > 0;
-  const customer = customers.find((c) => c.phone === phone);
+  const known = customers.find((c) => c.phone === phone);
+  const lookup = useCustomerByPhone(known ? '' : phone);
+  const customer = known ?? lookup.data ?? undefined;
   const again = ok && (
     unsent.some((b) => b.phone === phone && b.bill === bill && Date.now() - b.at < SAME_BILL_MS)
     || entries.some((e) => e.kind === 'earn' && e.customerId === customer?.id && e.bill === bill && Date.now() - e.at < SAME_BILL_MS)
@@ -57,7 +60,7 @@ function Form({ given, onDone }: { given: string; onDone: (b: NewBill) => void }
     if (!ok) return;
     const saved = { id: `b${Date.now()}${Math.floor(Math.random() * 1e6)}`, phone, bill, at: Date.now(), by };
     // Kept on the phone first. CounterKeeper sends it straight away when there is signal.
-    dispatch(billAdded(saved));
+    dispatch(billAdded({ ...saved, shopId }));
     onDone(saved);
   };
 
@@ -94,7 +97,7 @@ function Form({ given, onDone }: { given: string; onDone: (b: NewBill) => void }
           ) : isMobile(phone) ? (
             <p role="status" className="px-1">
               {customer?.name && <span className="block font-semibold">{customer.name}</span>}
-              <span className="text-soft">{customer ? words.known(num(customer.balance.available)) : words.newCustomer}</span>
+              <span className="text-soft">{customer ? words.known(num(customer.balance.available)) : lookup.isSuccess && words.newCustomer}</span>
             </p>
           ) : <p role="alert" className="px-1 font-medium text-alarm">{t.login.phoneBad}</p>
         )}

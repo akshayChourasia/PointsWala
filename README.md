@@ -2,7 +2,7 @@
 
 A points wallet for local shops: customers earn points on each bill and redeem them for a discount at the same shop.
 
-This repository holds the customer and the shopkeeper screens, in English and Hindi. They run on sample data for now.
+This repository holds the customer and the shopkeeper screens, in English and Hindi. It also holds the server they talk to. Without a server address, they run on sample data.
 
 ## Run it
 
@@ -28,19 +28,23 @@ Sign in with any 10-digit mobile number and any 4-digit code. Tap "I own a shop"
 | `src/counter` | Shared pieces for the shopkeeper: number keys, QR scanner, saved bills, counter lock |
 | `src/ui` | Shared pieces such as the ticket, buttons and lists |
 | `src/domain` | The points rules: 7-day unlock, 180-day expiry, 5 points = ₹1, 100-point minimum, 20% bill limit |
-| `src/api` | What the screens ask the server for. `mock.ts` answers today, the Python API takes over later |
+| `src/api` | What the screens ask the server for. The `http*.ts` files ask the real one, the mocks answer with sample data |
 | `src/store` | What belongs to the phone: language and sign-in (Redux) |
 | `src/i18n` | All text. A missing Hindi line fails the type check |
-| `src/demo` | The yellow demo bar. Delete it once the server is real |
+| `src/demo` | The yellow demo bar, for sample data only |
 
 Every balance is worked out from the list of past bills and discounts, so two screens can never show different numbers.
 
 Nothing in the ledger is edited or deleted. Taking a line back adds a new line with a reason, and both stop counting.
 
-## For the server
+## With the server
 
-- A bill with a discount also earns points, on the amount paid. Taking the discount back takes those points back too.
-- Bills are saved on the phone first and sent with an id made there, so the server must ignore an id it already has.
-- Staff can unlock the counter without signal, so the phone needs a safe way to check PINs offline. The server must also limit wrong tries, because the pause on the lock screen ends when the app restarts.
-- The counter lock only hides screens. The server must refuse staff anything except bills and discounts.
-- The Android and iPhone apps need the camera permission for the QR scanner.
+The server is in `server/`: Python, FastAPI and Postgres. See [server/README.md](server/README.md) to start it. Then run the screens against it:
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
+```
+
+With an address set, the yellow bar is gone and sign-in needs a real code. Without one, the app runs on sample data as before. The address is built into the app, so changing it needs a new build.
+
+The Android and iPhone apps need the camera permission for the QR scanner.

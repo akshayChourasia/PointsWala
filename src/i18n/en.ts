@@ -1,6 +1,6 @@
 import { RULES } from '@/domain/rules';
 import { counterEn } from './counter.en';
-import type { Category, IssueType, Tier } from '@/domain/types';
+import type { Category, IssueType, LoginProblem, Tier } from '@/domain/types';
 
 const days = (n: number) => (n === 1 ? '1 day' : `${n} days`);
 
@@ -10,6 +10,14 @@ const category: Record<Category, string> = {
 };
 const issueType: Record<IssueType, string> = {
   missing: 'Missing points', balance: 'Wrong balance', redeem: 'Problem with a discount', other: 'Something else',
+};
+
+const loginProblem: Record<LoginProblem, string> = {
+  wrong_code: 'This code is not right. Try again.',
+  code_ended: 'This code has ended. Tap "Send again" for a new one.',
+  too_many: 'Too many codes were sent. Please try again tomorrow.',
+  no_shop: 'This number has no shop with us yet.',
+  codes_not_set_up: 'We cannot send codes right now. Please try again later.',
 };
 
 export const en = {
@@ -46,6 +54,8 @@ export const en = {
     resendIn: (s: number) => `Send again in ${s} s`,
     resent: 'Code sent again',
     verify: 'See my wallet',
+    problem: loginProblem,
+    failed: 'No signal. Check the connection and try again.',
   },
 
   nav: { wallet: 'Wallet', history: 'History', support: 'Support' },
@@ -215,6 +225,11 @@ export const en = {
   profile: {
     title: 'Profile',
     phone: 'Mobile number',
+    name: 'Your name',
+    nameHint: 'The shops where you collect points will see it.',
+    saveName: 'Save name',
+    nameSaved: 'Name saved',
+    nameFailed: 'The name could not be saved. Please try again.',
     lang: 'Language',
     signOut: 'Sign out',
     signOutSub: 'Your points stay safe with your number.',

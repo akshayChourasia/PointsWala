@@ -119,6 +119,8 @@ export const mockApi: Api = {
     save();
   },
 
+  setName: async () => {},
+
   createIssue: async (input) => {
     const issue = { id: `i${Date.now()}`, at: Date.now(), ...input };
     load().issues.push(issue);

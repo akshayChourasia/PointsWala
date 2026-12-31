@@ -17,7 +17,8 @@ export default function Login() {
       title={earned ? t.login.earned(num(earned.points)) : t.login.welcome}
       sub={earned && shop ? t.login.earnedFrom(shop.name) : t.login.welcomeSub}
       verify={t.login.verify}
-      onDone={(phone) => dispatch(signedIn(phone))}
+      side="customer"
+      onDone={(account) => dispatch(signedIn(account))}
       footer={<Button look="plain" className="mt-6" onClick={() => dispatch(setSide('shop'))}>{t.counter.login.iOwnAShop}</Button>}
     />
   );
