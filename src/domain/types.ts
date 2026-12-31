@@ -1,0 +1,76 @@
+export type ShopId = string;
+
+export type Category = 'grocery' | 'cafe' | 'pharmacy' | 'salon' | 'sweets' | 'general';
+
+export interface Shop {
+  id: ShopId;
+  name: string;
+  initials: string;
+  area: string;
+  walkMinutes: number;
+  category: Category;
+  tint: 'indigo' | 'pink' | 'green' | 'coral' | 'amber' | 'teal';
+}
+
+/** One line in the ledger. Lines are never edited or removed; a fix is a new line. */
+export type Entry = { id: string; shopId: ShopId; at: number } & (
+  | { kind: 'earn'; points: number; bill: number }
+  /** `points` is what was actually used; `asked` is what the customer requested. */
+  | { kind: 'redeem'; points: number; asked: number; bill: number }
+  /** Correction by the shop, always with a reason. `points` can be negative. */
+  | { kind: 'adjust'; points: number; reason: string }
+);
+
+export type Tier = 'bronze' | 'silver' | 'gold';
+
+export interface Balance {
+  available: number;
+  pending: number;
+  /** Days until the first pending points unlock. */
+  pendingDays: number;
+  /** Available points that expire within the warning window. */
+  expiring: number;
+  expiringDays: number;
+  lifetime: number;
+  tier: Tier;
+  nextTier: Tier | null;
+  toNextTier: number;
+}
+
+export interface Wallet {
+  shop: Shop;
+  balance: Balance;
+}
+
+export type RedemptionStatus = 'waiting' | 'approved' | 'expired' | 'cancelled';
+
+export interface Redemption {
+  id: string;
+  shopId: ShopId;
+  code: string;
+  asked: number;
+  expiresAt: number;
+  status: RedemptionStatus;
+  /** Set once approved. */
+  bill?: number;
+  applied?: number;
+}
+
+export type IssueType = 'missing' | 'balance' | 'redeem' | 'other';
+
+export interface Issue {
+  id: string;
+  shopId: ShopId;
+  type: IssueType;
+  text: string;
+  at: number;
+  resolvedAt?: number;
+  reply?: { text: string; at: number };
+}
+
+export type Alert = { id: string; at: number; shopId: ShopId } & (
+  | { kind: 'earned'; points: number }
+  | { kind: 'expiring'; points: number; days: number }
+  | { kind: 'tier'; tier: Tier }
+  | { kind: 'resolved'; issueId: string }
+);

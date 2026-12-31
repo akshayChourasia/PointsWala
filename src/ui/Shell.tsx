@@ -1,0 +1,91 @@
+'use client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Clock, Headset, Wallet } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Provider } from 'react-redux';
+import { DemoBar } from '@/demo/DemoBar';
+import { useI18n } from '@/i18n';
+import { hideToast, restoreAndPersist, store, useApp, useAppDispatch } from '@/store';
+import { cx } from './kit';
+import { useCountSteps, useReplace } from './nav';
+
+const TABS = [
+  { href: '/wallet/', key: 'wallet', Icon: Wallet },
+  { href: '/history/', key: 'history', Icon: Clock },
+  { href: '/support/', key: 'support', Icon: Headset },
+] as const;
+
+const clean = (path: string) => (path.endsWith('/') ? path : `${path}/`);
+
+export function Shell({ children }: { children: ReactNode }) {
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { networkMode: 'always' }, mutations: { networkMode: 'always' } } }));
+  useEffect(restoreAndPersist, []);
+  return (
+    <Provider store={store}>
+      <QueryClientProvider client={client}>
+        <Frame>{children}</Frame>
+      </QueryClientProvider>
+    </Provider>
+  );
+}
+
+function Frame({ children }: { children: ReactNode }) {
+  const { t, lang } = useI18n();
+  const ready = useApp((s) => s.ready);
+  const signedIn = useApp((s) => s.signedIn);
+  const path = clean(usePathname());
+  const replace = useReplace();
+  const main = useRef<HTMLElement>(null);
+  useCountSteps();
+
+  const target = !signedIn && path !== '/' ? '/' : signedIn && path === '/' ? '/wallet/' : null;
+  useEffect(() => {
+    if (ready && target) replace(target);
+  }, [ready, target, replace]);
+
+  useEffect(() => void (document.documentElement.lang = lang), [lang]);
+  // Newer browsers return a promise from scrollTo, which an effect must not return.
+  useEffect(() => void main.current?.scrollTo(0, 0), [path]);
+
+  return (
+    <div className="relative mx-auto flex h-dvh max-w-[440px] flex-col overflow-hidden bg-page pt-[env(safe-area-inset-top)] sm:shadow-2xl">
+      <DemoBar />
+      <main ref={main} className="flex flex-1 flex-col overflow-y-auto px-4 pb-6">
+        {ready && !target && <Suspense>{children}</Suspense>}
+      </main>
+      <Toast />
+      {ready && TABS.some((tab) => tab.href === path) && (
+        <nav className="flex rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_#0000000f]">
+          {TABS.map(({ href, key, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={href === path ? 'page' : undefined}
+              className={cx('flex min-h-18 flex-1 flex-col items-center justify-center gap-1 text-sm font-semibold', href === path ? 'text-brand' : 'text-soft')}
+            >
+              <Icon aria-hidden />
+              {t.nav[key]}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+function Toast() {
+  const toast = useApp((s) => s.toast);
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => dispatch(hideToast()), 4000);
+    return () => clearTimeout(timer);
+  }, [toast, dispatch]);
+  return (
+    <div role="status" className="pointer-events-none absolute inset-x-4 bottom-24 z-10">
+      {toast && <p key={toast.id} className="animate-rise rounded-2xl bg-ink px-5 py-4 text-center font-medium text-white">{toast.text}</p>}
+    </div>
+  );
+}
