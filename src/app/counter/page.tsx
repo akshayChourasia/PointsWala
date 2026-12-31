@@ -2,34 +2,33 @@
 import { Lock, LogOut, MessageCircleWarning, ReceiptIndianRupee, ScanLine } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { useCustomers, useShopEntries, useShopIssues } from '@/api/shopHooks';
-import { SHOPS } from '@/api/sample';
-import { MY_SHOP } from '@/api/shopSample';
+import { useCustomers, useLeave, useShopEntries, useShopIssues } from '@/api/shopHooks';
 import type { ShopCustomer, ShopEntry } from '@/api/shopTypes';
 import { ShopEntries, UnsentBanner } from '@/counter/ui';
 import { owed, todayAt } from '@/domain/ledger';
 import { useI18n } from '@/i18n';
-import { leaveCounter, lockCounter, useApp, useAppDispatch } from '@/store';
+import { leaveCounter, lockCounter, showToast, useApp, useAppDispatch } from '@/store';
 import { Button, Card, Empty, Pending, SectionTitle, ShopMark } from '@/ui/kit';
 import { Ticket } from '@/ui/Ticket';
-
-const shop = SHOPS.find((s) => s.id === MY_SHOP)!;
 
 export default function CounterHome() {
   const operator = useApp((s) => s.operator);
   return operator ? <StaffHome name={operator.name} owner={operator.owner} /> : <OwnerHome />;
 }
 
-const Top = ({ sub, children }: { sub: string; children: ReactNode }) => (
-  <header className="flex items-center gap-3 py-4">
-    <ShopMark shop={shop} />
-    <div className="min-w-0 flex-1">
-      <h1 className="text-lg font-semibold">{shop.name}</h1>
-      <p className="text-sm text-soft">{sub}</p>
-    </div>
-    {children}
-  </header>
-);
+function Top({ sub, children }: { sub?: string; children?: ReactNode }) {
+  const shop = useApp((s) => s.shop);
+  return (
+    <header className="flex items-center gap-3 py-4">
+      {shop && <ShopMark shop={shop} />}
+      <div className="min-w-0 flex-1">
+        <h1 className="text-lg font-semibold">{shop?.name}</h1>
+        <p className="text-sm text-soft">{sub ?? shop?.area}</p>
+      </div>
+      {children}
+    </header>
+  );
+}
 
 function MainActions() {
   const { home } = useI18n().t.counter;
@@ -50,16 +49,22 @@ function MainActions() {
 
 /** What staff see: two actions and a lock. Nothing about the shop's money. */
 function StaffHome({ name, owner }: { name: string; owner?: boolean }) {
-  const { home } = useI18n().t.counter;
+  const { home, noSignal } = useI18n().t.counter;
   const dispatch = useAppDispatch();
+  const leave = useLeave();
+  const goBack = () => leave.mutate(undefined, {
+    onSuccess: () => dispatch(leaveCounter()),
+    // The server wants the owner's PIN again when it was entered a while ago.
+    onError: (e) => dispatch(e.message === 'No connection' ? showToast(noSignal) : lockCounter()),
+  });
   return (
     <>
-      <Top sub={home.atCounter(name)}>{null}</Top>
+      <Top sub={home.atCounter(name)} />
       <MainActions />
       <UnsentBanner />
       <div className="mt-auto grid gap-3 pt-6">
         <Button look="plain" onClick={() => dispatch(lockCounter())}><Lock aria-hidden />{home.lockNow}</Button>
-        {owner && <Button look="plain" onClick={() => dispatch(leaveCounter())}><LogOut aria-hidden />{home.leave}</Button>}
+        {owner && <Button look="plain" disabled={leave.isPending} onClick={goBack}><LogOut aria-hidden />{home.leave}</Button>}
       </div>
     </>
   );
@@ -72,7 +77,7 @@ function OwnerHome() {
   const open = useShopIssues().data?.filter((i) => !i.resolvedAt).length ?? 0;
   return (
     <>
-      <Top sub={shop.area}>
+      <Top>
         <Link href="/counter/lock/" aria-label={t.counter.home.lock} className="grid size-12 place-items-center rounded-full bg-white"><Lock aria-hidden /></Link>
       </Top>
       <MainActions />

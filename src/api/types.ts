@@ -2,7 +2,7 @@ import type { Alert, Entry, Issue, IssueType, Redemption, Shop, ShopId, Wallet }
 
 /**
  * Everything the customer screens need from the server.
- * `mock.ts` answers with sample data today; the Python API takes its place later.
+ * `httpApi.ts` asks the server in `server/`, and `mock.ts` answers with sample data when there is none.
  */
 export interface Api {
   shops(): Promise<Shop[]>;
@@ -16,5 +16,6 @@ export interface Api {
   redemption(id: string): Promise<Redemption | null>;
   createRedemption(shopId: ShopId, points: number): Promise<Redemption>;
   cancelRedemption(id: string): Promise<void>;
+  setName(name: string): Promise<void>;
   createIssue(input: { shopId: ShopId; type: IssueType; text: string }): Promise<Issue>;
 }

@@ -49,6 +49,7 @@ const newId = (letter: string) => `${letter}${Date.now()}${Math.floor(Math.rando
 
 export const shopMock: ShopApi = {
   customers: async () => customers().sort((a, b) => b.lastAt - a.lastAt),
+  customerByPhone: async (phone) => customers().find((c) => c.phone === phone) ?? null,
   entries: async () => allEntries().sort((a, b) => b.at - a.at),
   issues: async () =>
     [...current().counter.issues, ...current().issues.filter((i) => i.shopId === MY_SHOP).map((i) => ({ ...i, customerId: ME }))].sort((a, b) => b.at - a.at),
@@ -118,6 +119,8 @@ export const shopMock: ShopApi = {
     save();
   },
 
+  lock: async () => {},
+  leave: async () => {},
   checkPin: async (pin) => {
     const s = current().counter.staff.find((x) => x.pin === pin);
     return s ? { id: s.id, name: s.name, owner: s.owner } : null;

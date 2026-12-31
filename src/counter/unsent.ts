@@ -11,7 +11,8 @@ export function sendUnsent() {
 async function run() {
   let sent = 0;
   for (;;) {
-    const next = store.getState().app.unsent[0];
+    const { unsent, shop } = store.getState().app;
+    const next = unsent.find((b) => b.shopId === shop?.id);
     if (!next) return sent;
     try {
       await shopApi.addBill(next);

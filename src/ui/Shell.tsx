@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Provider } from 'react-redux';
+import { ApiError } from '@/api/http';
+import { LIVE } from '@/api/live';
 import { CounterKeeper } from '@/counter/CounterKeeper';
 import { DemoBar } from '@/demo/DemoBar';
 import { useI18n } from '@/i18n';
@@ -25,10 +27,13 @@ const SHOP_TABS = [
   { href: '/counter/more/', key: 'more', Icon: Menu },
 ] as const;
 
+/** Weak signal gets another try. When the server says no, asking again would not help. */
+const retry = (failures: number, e: Error) => !(e instanceof ApiError) && failures < 2;
+
 const clean = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 
 export function Shell({ children }: { children: ReactNode }) {
-  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { networkMode: 'always' }, mutations: { networkMode: 'always' } } }));
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { networkMode: 'always', retry }, mutations: { networkMode: 'always' } } }));
   // The website page is a normal wide page, without the phone frame, tabs or sign-in.
   const site = clean(usePathname()) === '/home/';
   useEffect(restoreAndPersist, []);
@@ -64,7 +69,7 @@ function Frame({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative mx-auto flex h-dvh max-w-[440px] flex-col overflow-hidden bg-page pt-[env(safe-area-inset-top)] sm:shadow-2xl">
-      <DemoBar />
+      {!LIVE && <DemoBar />}
       <main ref={main} className="flex flex-1 flex-col overflow-y-auto px-4 pb-6">
         {ready && !target && <Suspense>{children}</Suspense>}
       </main>

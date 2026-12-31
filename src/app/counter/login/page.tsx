@@ -12,7 +12,8 @@ export default function ShopLogin() {
       title={login.title}
       sub={login.sub}
       verify={login.verify}
-      onDone={(phone) => dispatch(shopSignedIn(phone))}
+      side="shop"
+      onDone={(account) => dispatch(shopSignedIn(account))}
       footer={<Button look="plain" className="mt-6" onClick={() => dispatch(setSide('customer'))}>{login.iAmACustomer}</Button>}
     />
   );

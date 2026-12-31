@@ -1,7 +1,6 @@
 import { CloudOff, Delete, Minus, PencilLine, Plus, User } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { OWNER } from '@/api/shopSample';
 import type { ShopCustomer, ShopEntry } from '@/api/shopTypes';
 import { reversedIds } from '@/domain/ledger';
 import { toRupees } from '@/domain/rules';
@@ -12,9 +11,10 @@ import { Button, cx, List, Row } from '@/ui/kit';
 
 export const digits = (s: string) => s.replace(/\D/g, '');
 export const prettyPhone = (p: string) => (p.length > 5 ? `${p.slice(0, 5)}\u00a0${p.slice(5)}` : p);
+export const initialsOf = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 /** What to call a customer who may not have given a name yet. */
 export const nameOf = (c: { name: string; phone: string }) => c.name || prettyPhone(c.phone);
-export const useWhoIsHere = () => useApp((s) => s.operator?.name) ?? OWNER;
+export const useWhoIsHere = () => useApp((s) => s.operator?.name ?? s.owner);
 
 export const FIELD = 'w-full rounded-2xl border-[1.5px] border-edge bg-white px-4 text-base placeholder:text-soft';
 
@@ -43,7 +43,7 @@ export const typed = (value: string, key: string, max: number) =>
 
 export const CustomerMark = ({ customer }: { customer: { name: string } }) => (
   <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-mint-deep font-bold text-brand-deep">
-    {customer.name ? customer.name.split(' ').map((w) => w[0]).slice(0, 2).join('') : <User />}
+    {customer.name ? initialsOf(customer.name) : <User />}
   </span>
 );
 

@@ -64,6 +64,9 @@ export interface Redemption {
   earned?: number;
 }
 
+/** Why signing in did not work. */
+export type LoginProblem = 'wrong_code' | 'code_ended' | 'too_many' | 'no_shop' | 'codes_not_set_up';
+
 export type IssueType = 'missing' | 'balance' | 'redeem' | 'other';
 
 export interface Issue {

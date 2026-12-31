@@ -16,5 +16,7 @@ export default defineConfig({
       'next/navigation': path('./navigation.tsx'),
     },
   },
+  // The preview always runs on sample data.
+  define: { 'process.env.NEXT_PUBLIC_API_URL': "''" },
   build: { outDir: 'dist', emptyOutDir: true },
 });

@@ -1,20 +1,37 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { session, type Account } from '@/api/session';
+import type { LoginProblem } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { showToast, useAppDispatch } from '@/store';
+import type { Side } from './guard';
 import { Button } from './kit';
 import { LangSwitch } from './LangSwitch';
 
 const RESEND_SECONDS = 30;
 const digits = (s: string) => s.replace(/\D/g, '');
 
+/** What went wrong, in the reader's language. Anything else means the request did not get through. */
+function useProblem() {
+  const { login } = useI18n().t;
+  return (e: Error | null) => e && (login.problem[e.message as LoginProblem] ?? login.failed);
+}
+
+/** A code sent moments ago still works, so asking again too soon counts as sent. */
+const sendCode = (phone: string) =>
+  session.sendCode(phone).catch((e: Error) => {
+    if (e.message !== 'wait') throw e;
+  });
+
 const Logo = () => (
   <div aria-hidden className="mx-auto mt-10 grid size-18 place-items-center rounded-3xl bg-brand text-2xl font-bold text-white">PW</div>
 );
 
 /** Phone number, then the code sent to it. Customers and shops sign in the same way. */
-export function SignIn({ title, sub, verify, onDone, footer }: {
-  title: string; sub: string; verify: string; onDone: (phone: string) => void; footer: ReactNode;
+export function SignIn({ side, title, sub, verify, onDone, footer }: {
+  side: Side; title: string; sub: string; verify: string; onDone: (account: Account & { phone: string }) => void; footer: ReactNode;
 }) {
+  const client = useQueryClient();
   const [phone, setPhone] = useState('');
   const [sent, setSent] = useState(false);
   return (
@@ -22,7 +39,11 @@ export function SignIn({ title, sub, verify, onDone, footer }: {
       <div className="flex justify-end pt-4"><LangSwitch /></div>
       <Logo />
       {sent
-        ? <CodeStep phone={phone} verify={verify} onChange={() => setSent(false)} onDone={() => onDone(phone)} />
+        ? <CodeStep phone={phone} verify={verify} onChange={() => setSent(false)} side={side} onDone={(account) => {
+          // Nothing of the last person on this phone may stay on screen.
+          client.clear();
+          onDone({ ...account, phone });
+        }} />
         : <PhoneStep title={title} sub={sub} phone={phone} setPhone={setPhone} onSent={() => setSent(true)} />}
       {!sent && footer}
     </>
@@ -32,10 +53,13 @@ export function SignIn({ title, sub, verify, onDone, footer }: {
 function PhoneStep({ title, sub, phone, setPhone, onSent }: { title: string; sub: string; phone: string; setPhone: (p: string) => void; onSent: () => void }) {
   const { t } = useI18n();
   const [bad, setBad] = useState(false);
+  const send = useMutation({ mutationFn: sendCode, onSuccess: onSent });
+  const failed = useProblem()(send.error);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (/^[6-9]\d{9}$/.test(phone)) onSent();
+    if (send.isPending) return;
+    if (/^[6-9]\d{9}$/.test(phone)) send.mutate(phone);
     else setBad(true);
   };
   return (
@@ -55,6 +79,7 @@ function PhoneStep({ title, sub, phone, setPhone, onSent }: { title: string; sub
           value={phone}
           onChange={(e) => {
             setBad(false);
+            send.reset();
             setPhone(digits(e.target.value).replace(/^(91|0)(?=\d{10})/, '').slice(0, 10));
           }}
           aria-invalid={bad}
@@ -62,19 +87,31 @@ function PhoneStep({ title, sub, phone, setPhone, onSent }: { title: string; sub
           className="min-w-0 flex-1 self-stretch rounded-r-2xl px-4 text-lg font-semibold tracking-wide outline-none"
         />
       </div>
-      <p id="phone-hint" role={bad ? 'alert' : undefined} className={bad ? 'mt-2 font-medium text-alarm' : 'mt-2 text-soft'}>
-        {bad ? t.login.phoneBad : t.login.phoneHint}
+      <p id="phone-hint" role={bad || failed ? 'alert' : undefined} className={bad || failed ? 'mt-2 font-medium text-alarm' : 'mt-2 text-soft'}>
+        {bad ? t.login.phoneBad : failed ?? t.login.phoneHint}
       </p>
-      <Button type="submit" className="mt-6">{t.login.send}</Button>
+      <Button type="submit" disabled={send.isPending} className="mt-6">{t.login.send}</Button>
     </form>
   );
 }
 
-function CodeStep({ phone, verify, onChange, onDone }: { phone: string; verify: string; onChange: () => void; onDone: () => void }) {
+function CodeStep({ side, phone, verify, onChange, onDone }: {
+  side: Side; phone: string; verify: string; onChange: () => void; onDone: (account: Account) => void;
+}) {
   const { t } = useI18n();
   const dispatch = useAppDispatch();
   const [code, setCode] = useState('');
   const [wait, setWait] = useState(RESEND_SECONDS);
+  const check = useMutation({ mutationFn: session.verify, onSuccess: onDone, onError: () => setCode('') });
+  const resend = useMutation({
+    mutationFn: sendCode,
+    onSuccess: () => {
+      check.reset();
+      setWait(RESEND_SECONDS);
+      dispatch(showToast(t.login.resent));
+    },
+  });
+  const failed = useProblem()(resend.error ?? check.error);
 
   useEffect(() => {
     if (wait === 0) return;
@@ -84,7 +121,7 @@ function CodeStep({ phone, verify, onChange, onDone }: { phone: string; verify: 
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (code.length === 4) onDone();
+    if (code.length === 4 && !check.isPending) check.mutate({ phone, code, side });
   };
   return (
     <form onSubmit={submit} className="flex flex-1 flex-col text-center">
@@ -114,21 +151,19 @@ function CodeStep({ phone, verify, onChange, onDone }: { phone: string; verify: 
           className="absolute inset-0 size-full rounded-2xl opacity-0"
         />
       </div>
+      {failed && <p role="alert" className="mt-4 font-medium text-alarm">{failed}</p>}
       <p className="mt-6 text-soft">
         {t.login.noCode}{' '}
         <button
           type="button"
-          disabled={wait > 0}
-          onClick={() => {
-            setWait(RESEND_SECONDS);
-            dispatch(showToast(t.login.resent));
-          }}
+          disabled={wait > 0 || resend.isPending}
+          onClick={() => resend.mutate(phone)}
           className="min-h-11 font-semibold text-brand disabled:text-soft"
         >
           {wait > 0 ? t.login.resendIn(wait) : t.login.resend}
         </button>
       </p>
-      <Button type="submit" disabled={code.length < 4} className="mt-4">{verify}</Button>
+      <Button type="submit" disabled={code.length < 4 || check.isPending} className="mt-4">{verify}</Button>
       <p className="mt-3 text-sm text-soft">{t.login.codeOnce}</p>
     </form>
   );

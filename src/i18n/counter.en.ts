@@ -108,6 +108,8 @@ export const counterEn = {
   lock: {
     title: 'Enter your PIN',
     wrong: 'Wrong PIN. Try again.',
+    wrongOffline: 'This PIN did not work. Without signal, only staff PINs open the counter.',
+    ownerPinFirst: 'First tap "New PIN" next to your own name.',
     wait: (s: number) => `Too many tries. Wait ${s} seconds.`,
     forgot: 'Forgot it? The owner can give you a new one.',
     entered: (n: number) => `${n} of 4 numbers entered`,
