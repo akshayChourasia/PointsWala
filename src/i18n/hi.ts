@@ -1,9 +1,11 @@
 import { RULES } from '@/domain/rules';
+import { counterHi } from './counter.hi';
 import type { Strings } from './en';
 
 const days = (n: number) => `${n} दिन`;
 
 export const hi: Strings = {
+  counter: counterHi,
   tier: { bronze: 'ब्रॉन्ज़', silver: 'सिल्वर', gold: 'गोल्ड' },
   category: { grocery: 'किराना', cafe: 'कैफ़े', pharmacy: 'दवा की दुकान', salon: 'सैलून', sweets: 'मिठाई', general: 'जनरल स्टोर' },
   issueType: { missing: 'पॉइंट नहीं मिले', balance: 'बैलेंस गलत है', redeem: 'छूट में दिक्कत', other: 'कुछ और' },
@@ -221,6 +223,15 @@ export const hi: Strings = {
     big: (rs) => `${rs} के बिल पर मंज़ूर करें`,
     small: (rs) => `${rs} के बिल पर मंज़ूर करें (कम छूट)`,
     expire: 'कोड का समय खत्म होने दें',
+    toShop: 'दुकानदार का ऐप खोलें',
+    toCustomer: 'ग्राहक का ऐप खोलें',
+    asCustomer: 'ग्राहक बनकर देखें',
+    ask: 'एक ग्राहक छूट माँगे',
+    code: (c) => `ग्राहक यह कोड दिखा रहा है: ${c}`,
+    signal: 'फ़ोन का सिग्नल',
+    signalOff: 'सिग्नल बंद करें',
+    signalOn: 'सिग्नल फिर चालू करें',
+    pins: 'काउंटर मोड के PIN',
     customer: 'किसकी तरह देखें',
     regular: 'नियमित ग्राहक, 3 दुकानें',
     first: 'पहली खरीदारी, 1 दुकान',

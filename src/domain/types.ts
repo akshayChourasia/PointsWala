@@ -13,12 +13,13 @@ export interface Shop {
 }
 
 /** One line in the ledger. Lines are never edited or removed; a fix is a new line. */
-export type Entry = { id: string; shopId: ShopId; at: number } & (
+/** `by` is who did it at the shop. Only the shop is shown this. */
+export type Entry = { id: string; shopId: ShopId; at: number; by?: string } & (
   | { kind: 'earn'; points: number; bill: number }
   /** `points` is what was actually used; `asked` is what the customer requested. */
   | { kind: 'redeem'; points: number; asked: number; bill: number }
-  /** Correction by the shop, always with a reason. `points` can be negative. */
-  | { kind: 'adjust'; points: number; reason: string }
+  /** Correction by the shop, always with a reason. `points` can be negative. `reverses` is the line it takes back, if any. */
+  | { kind: 'adjust'; points: number; reason: string; reverses?: string }
 );
 
 export type Tier = 'bronze' | 'silver' | 'gold';

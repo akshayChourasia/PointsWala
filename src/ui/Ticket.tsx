@@ -3,6 +3,7 @@ import { cx } from './kit';
 
 const LOOK = {
   green: ['paper bg-brand text-white', 'paper bg-[#076f5d] text-white', 'border-white/70'],
+  amber: ['paper bg-[#fbe3b5]', 'paper bg-[#f7d798]', 'border-[#b98a2f]'],
   mint: ['bg-mint', 'bg-mint', 'border-[#b3cfc5]'],
 } as const;
 
