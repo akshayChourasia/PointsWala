@@ -21,6 +21,9 @@ export const toRupees = (points: number) => Math.floor(points / RULES.pointsPerR
 export const billForFull = (points: number) =>
   Math.ceil((toRupees(points) * 100) / Math.round(RULES.billCap * 100));
 
+/** Points for what the customer pays. After a discount, that is the bill less the discount. */
+export const pointsFor = (paid: number) => Math.floor(paid / RULES.rupeesPerPoint);
+
 /** What the shop's bill allows. The rest of the asked points stay with the customer. */
 export function applyCap(asked: number, bill: number) {
   const rupees = Math.min(toRupees(asked), Math.floor((bill * Math.round(RULES.billCap * 100)) / 100));

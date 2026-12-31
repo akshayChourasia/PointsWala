@@ -36,6 +36,17 @@ it('finds, limits and closes a discount code', async () => {
   await expect(api.approveCode({ id: r.id, bill: 300, by })).rejects.toThrow();
 });
 
+it('gives points on what is paid after a discount, and takes both back together', async () => {
+  const before = (await me()).balance;
+  const r = await mockApi.createRedemption(MY_SHOP, 500);
+  expect(await api.approveCode({ id: r.id, bill: 455, by })).toMatchObject({ applied: 91, earned: 36 });
+  const after = (await me()).balance;
+  expect([after.available, after.pending]).toEqual([before.available - 455, before.pending + 36]);
+  const discount = (await api.entries()).find((e) => e.kind === 'redeem' && e.customerId === ME)!;
+  await api.correct({ customerId: ME, points: 0, reason: 'x', by, reverses: discount.id });
+  expect((await me()).balance).toEqual(before);
+});
+
 it("refuses another shop's code and an ended one", async () => {
   const other = await mockApi.createRedemption('nagar', 100);
   expect(await api.findCode(other.code)).toEqual({ problem: 'otherShop' });

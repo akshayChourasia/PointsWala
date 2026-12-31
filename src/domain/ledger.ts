@@ -15,6 +15,10 @@ export function standing<E extends Entry>(entries: E[]): E[] {
   return entries.filter((e) => !gone.has(e.id) && !(e.kind === 'adjust' && e.reverses));
 }
 
+/** The points earned on the bill that used this discount, unless already taken back. */
+export const earnedWith = (entries: Entry[], discountId: string) =>
+  standing(entries).find((e) => e.kind === 'earn' && e.discountId === discountId);
+
 type OfCustomer = Entry & { customerId: string };
 
 /** What the shop owes in rupees. Each customer's points are worth whole rupees only, as when they use them. */

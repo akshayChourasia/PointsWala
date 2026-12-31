@@ -132,6 +132,7 @@ export const hi: Strings = {
     toPay: 'आपको देना है',
     used: 'लगे हुए पॉइंट',
     returned: 'वापस मिले पॉइंट',
+    earned: 'नए पॉइंट मिले',
     reducedTitle: (asked, got) => `आपने ${asked} की छूट माँगी थी, ${got} की मिली`,
     reducedWhy: (bill) => `छूट बिल के 20% तक ही मिलती है, और यह बिल ${bill} का था। बाकी पॉइंट आपके वॉलेट में वापस आ गए हैं।`,
     expiredTitle: 'इस कोड का समय खत्म हुआ',

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useCorrect, useCustomers, useShopEntries } from '@/api/shopHooks';
 import type { ShopCustomer, ShopEntry } from '@/api/shopTypes';
 import { Choice, digits, FIELD, nameOf, QuickText, useWhoIsHere } from '@/counter/ui';
-import { reversedIds } from '@/domain/ledger';
+import { earnedWith, reversedIds } from '@/domain/ledger';
 import { RULES, toRupees } from '@/domain/rules';
 import { useI18n } from '@/i18n';
 import { showToast, useAppDispatch } from '@/store';
@@ -21,12 +21,13 @@ export default function FixPage() {
   const entry = entries.data.find((e) => e.id === params.get('entry'));
   const customer = customers.data.find((c) => c.id === (entry?.customerId ?? params.get('id')));
   // Once saved, the line counts as taken back while the next screen opens.
+  const earned = entry && earnedWith(entries.data, entry.id)?.points;
   const closed = entry && correct.isIdle && (reversedIds(entries.data).has(entry.id) || (entry.kind === 'adjust' && entry.reverses));
   if (!customer || closed) return <NotFound back="/counter/ledger/" />;
-  return <Form customer={customer} entry={entry} correct={correct} />;
+  return <Form customer={customer} entry={entry} earned={earned} correct={correct} />;
 }
 
-function Form({ customer, entry, correct }: { customer: ShopCustomer; entry?: ShopEntry; correct: ReturnType<typeof useCorrect> }) {
+function Form({ customer, entry, earned, correct }: { customer: ShopCustomer; entry?: ShopEntry; earned?: number; correct: ReturnType<typeof useCorrect> }) {
   const { t, num, rs } = useI18n();
   const words = t.counter.fix;
   const dispatch = useAppDispatch();
@@ -59,6 +60,7 @@ function Form({ customer, entry, correct }: { customer: ShopCustomer; entry?: Sh
       {entry ? (
         <p className="rounded-3xl bg-white p-5 text-lg font-medium">
           {{ earn: words.backEarn, redeem: words.backRedeem, adjust: () => words.backAdjust }[entry.kind](num(Math.abs(entry.points)))}
+          {earned ? ` ${words.backEarned(num(earned))}` : null}
         </p>
       ) : (
         <>

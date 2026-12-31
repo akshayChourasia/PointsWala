@@ -101,6 +101,7 @@ export const counterEn = {
     other: 'Use a different code',
     doneTitle: (rs: string) => `Take ${rs}`,
     doneSub: (off: string, bill: string) => `${off} off a bill of ${bill}`,
+    earned: (n: string) => `They also earned ${n} points on what they paid.`,
     doneNote: 'The customer can see the discount on their phone now.',
   },
 
@@ -162,6 +163,7 @@ export const counterEn = {
     reasons: ['Wrong bill amount', 'Wrong number', 'Goods returned', 'Added twice'],
     backEarn: (n: string) => `${n} points will be removed from the customer.`,
     backRedeem: (n: string) => `${n} points will go back to the customer.`,
+    backEarned: (n: string) => `The ${n} points earned on that bill will be removed too.`,
     backAdjust: 'This correction will be undone.',
     save: 'Save correction',
     done: 'Points corrected',
@@ -228,6 +230,7 @@ export const counterEn = {
     days,
     levels: 'Customer levels',
     from: (n: string) => `from ${n} points earned`,
+    withDiscount: 'A bill with a discount earns points too, on what the customer pays.',
     note: 'These are the standard rules. Changing them for your own shop is coming later.',
   },
 };

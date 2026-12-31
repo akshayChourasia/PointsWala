@@ -158,7 +158,7 @@ function Bill({ found: { redemption: r, customer }, onDone, onOther }: { found: 
 }
 
 function Done({ r }: { r: Redemption }) {
-  const { t, rs } = useI18n();
+  const { t, num, rs } = useI18n();
   const words = t.counter.discount;
   const dispatch = useAppDispatch();
   const counterMode = useApp((s) => s.counterMode);
@@ -169,7 +169,7 @@ function Done({ r }: { r: Redemption }) {
         <span aria-hidden className="mx-auto grid size-24 animate-stamp place-items-center rounded-full bg-brand text-white"><Check size={52} strokeWidth={3} /></span>
         <h1 className="mt-5 text-4xl font-bold">{words.doneTitle(rs(bill - off))}</h1>
         <p className="mt-2 text-lg">{words.doneSub(rs(off), rs(bill))}</p>
-        <p className="mt-6 rounded-3xl bg-mint-deep p-5">{words.doneNote}</p>
+        <p className="mt-6 rounded-3xl bg-mint-deep p-5">{words.doneNote}{r.earned ? ` ${words.earned(num(r.earned))}` : null}</p>
       </div>
       <div className="mt-auto pt-6">
         {counterMode

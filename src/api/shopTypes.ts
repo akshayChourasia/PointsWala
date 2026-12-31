@@ -40,7 +40,10 @@ export interface ShopApi {
   addBill(bill: NewBill): Promise<void>;
   findCode(code: string): Promise<CodeLookup>;
   approveCode(input: { id: string; bill: number; by: string }): Promise<Redemption>;
-  /** Adds a correction. With `reverses`, it takes back exactly that line and `points` is ignored. */
+  /**
+   * Adds a correction. With `reverses`, it takes back that line, and with a discount also the points
+   * earned on the same bill. `points` is then ignored.
+   */
   correct(input: { customerId: string; points: number; reason: string; by: string; reverses?: string }): Promise<void>;
   replyToIssue(input: { id: string; text: string }): Promise<void>;
   /** Null when the PIN is wrong. */

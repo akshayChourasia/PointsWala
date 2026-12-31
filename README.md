@@ -39,6 +39,7 @@ Nothing in the ledger is edited or deleted. Taking a line back adds a new line w
 
 ## For the server
 
+- A bill with a discount also earns points, on the amount paid. Taking the discount back takes those points back too.
 - Bills are saved on the phone first and sent with an id made there, so the server must ignore an id it already has.
 - Staff can unlock the counter without signal, so the phone needs a safe way to check PINs offline. The server must also limit wrong tries, because the pause on the lock screen ends when the app restarts.
 - The counter lock only hides screens. The server must refuse staff anything except bills and discounts.

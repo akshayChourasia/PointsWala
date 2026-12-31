@@ -1,5 +1,5 @@
 import { standing } from '@/domain/ledger';
-import { applyCap, balanceOf, RULES } from '@/domain/rules';
+import { applyCap, balanceOf, pointsFor, RULES } from '@/domain/rules';
 import type { Redemption } from '@/domain/types';
 import { sampleFor, SHOPS, type Persona, type SampleData } from './sample';
 import { MY_SHOP, shopSampleFor, type ShopSample } from './shopSample';
@@ -132,8 +132,12 @@ export function approveWaiting(bill: number, by?: string) {
   const r = waiting();
   if (!r) return null;
   const { rupees, used } = applyCap(r.asked, bill);
-  Object.assign(r, { status: 'approved', bill, applied: rupees });
-  load().entries.push({ id: `e${Date.now()}`, shopId: r.shopId, at: Date.now(), kind: 'redeem', points: used, asked: r.asked, bill, by });
+  const paid = bill - rupees;
+  const earned = pointsFor(paid);
+  Object.assign(r, { status: 'approved', bill, applied: rupees, earned });
+  const line = { id: `e${Date.now()}`, shopId: r.shopId, at: Date.now(), by };
+  load().entries.push({ ...line, kind: 'redeem', points: used, asked: r.asked, bill });
+  if (earned > 0) load().entries.push({ ...line, id: `${line.id}p`, kind: 'earn', points: earned, bill: paid, discountId: line.id });
   save();
   return r;
 }
