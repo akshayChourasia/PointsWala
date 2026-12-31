@@ -4,7 +4,8 @@
  */
 import { useMemo, useSyncExternalStore, type ComponentProps } from 'react';
 
-const stack = ['/'];
+/** `npm run preview:site` starts on the website page instead of the app. */
+const stack = [import.meta.env.VITE_START ?? '/'];
 const listeners = new Set<() => void>();
 const changed = () => listeners.forEach((f) => f());
 const here = () => stack.at(-1)!;

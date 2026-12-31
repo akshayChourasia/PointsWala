@@ -29,11 +29,13 @@ const clean = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 
 export function Shell({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { networkMode: 'always' }, mutations: { networkMode: 'always' } } }));
+  // The website page is a normal wide page, without the phone frame, tabs or sign-in.
+  const site = clean(usePathname()) === '/home/';
   useEffect(restoreAndPersist, []);
   return (
     <Provider store={store}>
       <QueryClientProvider client={client}>
-        <Frame>{children}</Frame>
+        {site ? children : <Frame>{children}</Frame>}
       </QueryClientProvider>
     </Provider>
   );
