@@ -7,6 +7,7 @@ import { toRupees } from '@/domain/rules';
 import type { Redemption, Shop, Wallet } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { List, Pending, SectionTitle } from '@/ui/kit';
+import { RedeemProgress } from '@/ui/RedeemProgress';
 import { NearbyRow, WalletRow } from '@/ui/ShopRows';
 import { Ticket } from '@/ui/Ticket';
 import { clock, useCountdown } from '@/ui/time';
@@ -20,6 +21,10 @@ export default function WalletHome() {
 
   const mine = wallets.data;
   const others = shops.data.filter((s) => !mine.some((w) => w.shop.id === s.id));
+  // Until some shop has a discount ready, show how close the nearest one is.
+  const closest = mine.some((w) => w.balance.redeemDays === 0) || code
+    ? undefined
+    : [...mine].sort((a, b) => b.balance.available + b.balance.pending - a.balance.available - a.balance.pending)[0];
   const codeShop = shops.data.find((s) => s.id === code?.shopId);
 
   const yours = mine.length > 0 && (
@@ -34,6 +39,7 @@ export default function WalletHome() {
     <>
       <Hello />
       {mine.length > 0 ? <Totals wallets={mine} /> : <NoPoints />}
+      {closest && <div className="mt-3"><RedeemProgress balance={closest.balance} title={closest.shop.name} /></div>}
       {code && codeShop && <CodeBanner code={code} shop={codeShop} />}
       {isNew ? (
         <>

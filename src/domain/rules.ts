@@ -4,9 +4,9 @@ export const DAY = 86_400_000;
 
 export const RULES = {
   rupeesPerPoint: 10,
-  pointsPerRupee: 10,
-  minRedeem: 1000,
-  redeemStep: 100,
+  pointsPerRupee: 5,
+  minRedeem: 100,
+  redeemStep: 50,
   billCap: 0.2,
   cooldownDays: 7,
   expiryDays: 180,
@@ -82,5 +82,16 @@ export function balanceOf(entries: Entry[], now: number, held = 0): Balance {
       b.expiring += left;
     }
   }
-  return { ...b, lifetime, ...tierFor(lifetime) };
+
+  // The first unlock after which enough points are usable. Points that expire before then do not count.
+  const usableAt = (t: number) =>
+    lots.reduce((n, l) => (l.at + RULES.cooldownDays * DAY <= t && l.at + RULES.expiryDays * DAY > t ? n + l.left : n), 0);
+  const unlocks = lots.map((l) => l.at + RULES.cooldownDays * DAY).filter((t) => t > now);
+  const ready = [now, ...unlocks].find((t) => usableAt(t) >= RULES.minRedeem);
+  // Points from spending today unlock after the cooldown, next to whatever is still valid then.
+  const short = RULES.minRedeem - usableAt(now + RULES.cooldownDays * DAY);
+  const progress = ready === undefined
+    ? { redeemDays: null, spendMore: short * RULES.rupeesPerPoint }
+    : { redeemDays: daysTo(ready), spendMore: 0 };
+  return { ...b, ...progress, lifetime, ...tierFor(lifetime) };
 }

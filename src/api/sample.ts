@@ -29,8 +29,8 @@ export function sampleFor(persona: Persona, now: number): SampleData {
   const earn = (shopId: string, days: number, bill: number): Entry => ({
     id: `e${++n}`, shopId, at: ago(days), kind: 'earn', bill, points: bill / 10,
   });
-  const redeem = (shopId: string, days: number, points: number, bill: number): Entry => ({
-    id: `e${++n}`, shopId, at: ago(days), kind: 'redeem', points, asked: 1000, bill,
+  const redeem = (shopId: string, days: number, points: number, asked: number, bill: number): Entry => ({
+    id: `e${++n}`, shopId, at: ago(days), kind: 'redeem', points, asked, bill,
   });
 
   const justNow = earn('sharma', 15 / 1440, 500);
@@ -41,22 +41,20 @@ export function sampleFor(persona: Persona, now: number): SampleData {
     entries: [
       justNow,
       earn('sharma', 2, 700),
-      redeem('sharma', 1, 300, 150),
+      redeem('sharma', 1, 300, 500, 300),
       earn('sharma', 11, 1200),
       earn('sharma', 60, 3800),
       earn('sharma', 120, 4600),
       earn('sharma', 168, 3600),
 
-      earn('cafe', 1, 610),
-      earn('cafe', 3, 690),
+      earn('cafe', 1, 180),
+      earn('cafe', 3, 120),
       { id: `e${++n}`, shopId: 'cafe', at: ago(18), kind: 'adjust', points: 20, reason: 'Bill was ₹280, entered as ₹80' },
       earn('cafe', 20, 80),
-      earn('cafe', 60, 2920),
-      earn('cafe', 90, 2600),
-      earn('cafe', 150, 300),
+      earn('cafe', 155, 120),
 
       earn('nagar', 4, 1400),
-      redeem('nagar', 11, 1000, 640),
+      redeem('nagar', 11, 1000, 1000, 1200),
       earn('nagar', 45, 3000),
       earn('nagar', 75, 4500),
       earn('nagar', 110, 6200),

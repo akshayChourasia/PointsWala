@@ -26,7 +26,7 @@ Sign in with any 10-digit mobile number and any 4-digit code. The yellow bar at 
 | --- | --- |
 | `src/app` | One folder for each screen (Next.js) |
 | `src/ui` | Shared pieces such as the ticket, buttons and lists |
-| `src/domain` | The points rules: 7-day unlock, 180-day expiry, 1,000 minimum, 20% bill limit |
+| `src/domain` | The points rules: 7-day unlock, 180-day expiry, 5 points = ₹1, 100-point minimum, 20% bill limit |
 | `src/api` | What the screens ask the server for. `mock.ts` answers today, the Python API takes over later |
 | `src/store` | What belongs to the phone: language and sign-in (Redux) |
 | `src/i18n` | All text. A missing Hindi line fails the type check |

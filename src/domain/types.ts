@@ -31,6 +31,10 @@ export interface Balance {
   /** Available points that expire within the warning window. */
   expiring: number;
   expiringDays: number;
+  /** Days until there are enough usable points for a discount: 0 is now, null means more spending is needed. */
+  redeemDays: number | null;
+  /** Rupees still to spend for the smallest discount. Locked points already count. */
+  spendMore: number;
   lifetime: number;
   tier: Tier;
   nextTier: Tier | null;

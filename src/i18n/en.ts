@@ -1,3 +1,4 @@
+import { RULES } from '@/domain/rules';
 import type { Category, IssueType, Tier } from '@/domain/types';
 
 const days = (n: number) => (n === 1 ? '1 day' : `${n} days`);
@@ -47,6 +48,12 @@ export const en = {
 
   nav: { wallet: 'Wallet', history: 'History', support: 'Support' },
 
+  progress: {
+    spend: (rs: string, off: string) => `Spend ${rs} more for ${off} off`,
+    unlocks: (off: string, d: number) => `${off} off unlocks in ${days(d)}`,
+    locked: (n: string) => `Counts ${n} points that are still locked`,
+  },
+
   wallet: {
     hello: 'Hello',
     available: 'Ready to use',
@@ -85,18 +92,17 @@ export const en = {
     expiring: 'Expiring',
     progress: 'Progress to your first discount',
     progressAgain: 'Progress to your next discount',
-    needMore: (n: string) => `${n} more points to get a discount`,
     redeem: 'Use points',
     otherCode: (shop: string) => `You have a code open at ${shop}. Use or cancel it first.`,
     recent: 'Recent activity',
     ruleEarn: 'Spend ₹10, earn 1 point',
-    ruleRedeem: '10 points = ₹1 off, up to 20% of the bill',
+    ruleRedeem: `${RULES.pointsPerRupee} points = ₹1 off, up to 20% of the bill`,
     ruleTime: 'New points unlock in 7 days and last 180 days',
     howTitle: 'How to earn here',
     how1: 'Buy anything at this shop.',
     how2: 'Give your phone number when you pay.',
     how3: 'Get 1 point for every ₹10.',
-    how4: (n: string) => `From ${n} points, use them for a discount.`,
+    how4: (n: string, rs: string) => `At ${n} points, get ${rs} off.`,
     noPoints: 'You have no points here yet',
   },
 

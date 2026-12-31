@@ -7,6 +7,7 @@ import type { Balance, Shop } from '@/domain/types';
 import { useI18n } from '@/i18n';
 import { EntryRow } from '@/ui/EntryRow';
 import { ButtonLink, Card, Header, List, NotFound, Pending, SectionTitle, TierBadge } from '@/ui/kit';
+import { RedeemProgress } from '@/ui/RedeemProgress';
 import { Ticket } from '@/ui/Ticket';
 
 const RECENT = 4;
@@ -73,33 +74,19 @@ function Mine({ shop, balance: b, usedBefore }: { shop: Shop; balance: Balance; 
           </p>
         </div>
       </Ticket>
-      <div className="mt-4"><RedeemAction shop={shop} available={b.available} usedBefore={usedBefore} /></div>
+      <div className="mt-4"><RedeemAction shop={shop} balance={b} usedBefore={usedBefore} /></div>
     </>
   );
 }
 
-function RedeemAction({ shop, available, usedBefore }: { shop: Shop; available: number; usedBefore: boolean }) {
-  const { t, num } = useI18n();
+function RedeemAction({ shop, balance, usedBefore }: { shop: Shop; balance: Balance; usedBefore: boolean }) {
+  const { t } = useI18n();
   const code = useWaitingRedemption().data;
   const shops = useShops().data;
 
   if (code?.shopId === shop.id) return <ButtonLink href={`/code/?id=${code.id}`}>{t.wallet.showCode}</ButtonLink>;
 
-  const need = RULES.minRedeem - available;
-  if (need > 0) {
-    const percent = Math.floor((available / RULES.minRedeem) * 100);
-    return (
-      <Card className="p-5">
-        <div className="flex justify-between font-medium">
-          <span id="progress">{usedBefore ? t.shop.progressAgain : t.shop.progress}</span><span>{percent}%</span>
-        </div>
-        <div role="progressbar" aria-labelledby="progress" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="my-3 h-3 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
-        </div>
-        <p className="font-semibold text-brand">{t.shop.needMore(num(need))}</p>
-      </Card>
-    );
-  }
+  if (balance.redeemDays !== 0) return <RedeemProgress balance={balance} title={usedBefore ? t.shop.progressAgain : t.shop.progress} />;
   if (code) {
     return (
       <Link href={`/code/?id=${code.id}`} className="block rounded-2xl bg-note p-4 font-medium">
@@ -112,8 +99,8 @@ function RedeemAction({ shop, available, usedBefore }: { shop: Shop; available: 
 }
 
 function HowTo() {
-  const { t, num } = useI18n();
-  const steps = [t.shop.how1, t.shop.how2, t.shop.how3, t.shop.how4(num(RULES.minRedeem))];
+  const { t, num, rs } = useI18n();
+  const steps = [t.shop.how1, t.shop.how2, t.shop.how3, t.shop.how4(num(RULES.minRedeem), rs(toRupees(RULES.minRedeem)))];
   return (
     <Card className="p-6">
       <p className="text-soft">{t.shop.noPoints}</p>
