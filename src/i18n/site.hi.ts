@@ -55,6 +55,15 @@ export const siteHi: typeof siteEn = {
     ],
   },
 
+  join: {
+    title: 'अपनी दुकान पर PointsWala चाहिए?',
+    sub: (name) => `${name} को WhatsApp करें या फ़ोन करें।`,
+    person: 'अक्षय चौरसिया',
+    whatsapp: 'WhatsApp करें',
+    call: 'फ़ोन करें',
+    message: 'नमस्ते, मुझे अपनी दुकान पर PointsWala चाहिए।',
+  },
+
   questions: {
     title: 'लोग क्या पूछते हैं',
     list: [

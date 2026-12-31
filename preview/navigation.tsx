@@ -36,6 +36,7 @@ export default function Link({ href, replace, ...p }: ComponentProps<'a'> & { hr
       {...p}
       href="#"
       onClick={(e) => {
+        p.onClick?.(e);
         e.preventDefault();
         router[replace ? 'replace' : 'push'](href);
       }}

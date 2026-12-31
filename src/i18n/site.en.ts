@@ -55,6 +55,15 @@ export const siteEn = {
     ],
   },
 
+  join: {
+    title: 'Want PointsWala at your shop?',
+    sub: (name: string) => `Send a WhatsApp message or call ${name}.`,
+    person: 'Akshay Chourasia',
+    whatsapp: 'WhatsApp',
+    call: 'Call',
+    message: 'Hello, I want PointsWala at my shop.',
+  },
+
   questions: {
     title: 'Questions people ask',
     list: [

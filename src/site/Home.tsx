@@ -1,5 +1,5 @@
 'use client';
-import { ArrowRight, ChevronDown, CloudOff, IndianRupee, KeyRound, Percent } from 'lucide-react';
+import { ArrowRight, ChevronDown, CloudOff, IndianRupee, KeyRound, MessageCircle, Percent, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { billForFull, RULES, toRupees } from '@/domain/rules';
@@ -15,6 +15,8 @@ const TITLE = 'font-sign text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.12] text-ba
 const BUTTON = 'inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-center text-base font-semibold';
 const FACT_ICONS = [CloudOff, Percent, KeyRound, IndianRupee];
 const pointsFor = (rupees: number) => Math.floor(rupees / RULES.rupeesPerPoint);
+/** Where new shopkeepers reach us. Shown publicly at the owner's request. */
+const CONTACT = '9074748161';
 const FIRST_OFF = toRupees(RULES.minRedeem);
 
 /** Opens the app on the customer's or the shopkeeper's side. */
@@ -207,7 +209,27 @@ function ForShops() {
         </div>
         <BillPhone />
       </div>
+      <Join />
     </section>
+  );
+}
+
+function Join() {
+  const s = useI18n().t.site.join;
+  return (
+    <div className={cx(WRAP, 'mt-16')}>
+      <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-6 rounded-3xl bg-marigold p-6 text-ink sm:p-9">
+        <div>
+          <h3 className="font-sign text-[clamp(1.75rem,3vw,2.25rem)] leading-tight text-balance">{s.title}</h3>
+          <p className="mt-2">{s.sub(s.person)}</p>
+          <p className="mt-1 text-2xl font-bold tracking-wide">{CONTACT.slice(0, 5)} {CONTACT.slice(5)}</p>
+        </div>
+        <div className="flex w-full flex-wrap gap-3 sm:w-auto">
+          <a href={`https://wa.me/91${CONTACT}?text=${encodeURIComponent(s.message)}`} target="_blank" rel="noopener" className={cx(BUTTON, 'flex-1 bg-ink text-white hover:bg-black')}><MessageCircle aria-hidden size={20} />{s.whatsapp}</a>
+          <a href={`tel:+91${CONTACT}`} className={cx(BUTTON, 'flex-1 border-2 border-ink hover:bg-ink/10')}><Phone aria-hidden size={20} />{s.call}</a>
+        </div>
+      </div>
+    </div>
   );
 }
 
